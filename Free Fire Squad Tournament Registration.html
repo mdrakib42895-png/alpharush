@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="bn" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ফ্রি ফায়ার স্কোয়াড টুর্নামেন্ট - রেজিস্ট্রেশন ও টিকেট</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Hind Siliguri (Bengali) & Rajdhani (Gaming/Esports) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- html2canvas for Ticket Image Download -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Hind Siliguri"', 'sans-serif'],
+                        gaming: ['"Rajdhani"', 'sans-serif'],
+                    },
+                    colors: {
+                        esports: {
+                            dark: '#09090b',
+                            card: '#121216',
+                            border: '#27272a',
+                            crimson: '#e11d48',
+                            gold: '#f59e0b',
+                            bkash: '#e2136e'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #09090b;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(225, 29, 72, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(245, 158, 11, 0.1) 0%, transparent 40%);
+            color: #f4f4f5;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #09090b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #27272a;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #e11d48;
+        }
+
+        /* Esports Ticket Cutout Effect */
+        .ticket-cutout {
+            position: relative;
+        }
+        .ticket-cutout::before,
+        .ticket-cutout::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 24px;
+            height: 24px;
+            background-color: #09090b;
+            border-radius: 50%;
+            transform: translateY(-50%);
+            z-index: 10;
+        }
+        .ticket-cutout::before {
+            left: -12px;
+            border-right: 1px solid #27272a;
+        }
+        .ticket-cutout::after {
+            right: -12px;
+            border-left: 1px solid #27272a;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-rose-600 selection:text-white">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-zinc-950/85 backdrop-blur-md border-b border-zinc-800">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-600 to-amber-500 flex items-center justify-center shadow-lg shadow-rose-600/20">
+                    <i class="fa-solid fa-fire-flame-curved text-white text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-gaming text-xl sm:text-2xl font-bold tracking-wider uppercase text-white leading-none">
+                        FF BATTLE <span class="text-amber-500">ARENA</span>
+                    </h1>
+                    <p class="text-xs text-zinc-400">অফিশিয়াল স্কোয়াড টুর্নামেন্ট ২০২৬</p>
+                </div>
+            </div>
+
+            <!-- View Switcher / Organizer Button -->
+            <div class="flex items-center gap-2">
+                <button id="btn-show-reg" onclick="switchView('register')" class="hidden px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition">
+                    <i class="fa-solid fa-pen-to-square mr-1"></i> রেজিস্ট্রেশন
+                </button>
+                <button id="btn-organizer" onclick="openOrganizerModal()" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-zinc-900 border border-zinc-700 hover:border-amber-500/50 text-zinc-300 hover:text-amber-400 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-shield-halved text-amber-500"></i>
+                    <span>অর্গানাইজার প্যানেল</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-3xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- ==========================================
+             VIEW 1: REGISTRATION FORM SECTION
+             ========================================== -->
+        <div id="view-register" class="space-y-6">
+
+            <!-- Tournament Banner & Info Card -->
+            <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-zinc-900 via-zinc-900 to-rose-950/40 border border-zinc-800 p-5 sm:p-6 shadow-xl">
+                <div class="absolute -right-8 -top-8 w-36 h-36 bg-rose-600/10 rounded-full blur-2xl pointer-events-none"></div>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-800/80 pb-4">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/30 mb-2">
+                            <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping"></span> রেজিস্ট্রেশন চলছে
+                        </span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-white">ফ্রি ফায়ার স্কোয়াড চ্যাম্পিয়নশিপ</h2>
+                        <p class="text-sm text-zinc-400 mt-1">আপনার ৪ জনের স্কোয়াড নিয়ে যোগ দিন এবং জিতে নিন আকর্ষণীয় প্রাইজপুল!</p>
+                    </div>
+                    <div class="flex sm:flex-col items-center sm:items-end justify-between bg-zinc-950/70 px-4 py-3 rounded-xl border border-zinc-800 shrink-0">
+                        <span class="text-xs text-zinc-400">এন্ট্রি ফি (প্রতি স্কোয়াড)</span>
+                        <span id="display-entry-fee" class="font-gaming text-2xl sm:text-3xl font-bold text-amber-400">৳ ২০০</span>
+                    </div>
+                </div>
+
+                <!-- Tournament Quick Stats -->
+                <div class="grid grid-cols-3 gap-2 sm:gap-4 pt-4 text-center">
+                    <div class="bg-zinc-950/50 rounded-xl p-2.5 border border-zinc-800/60">
+                        <p class="text-[11px] sm:text-xs text-zinc-400">ম্যাচ মোড</p>
+                        <p class="font-gaming text-sm sm:text-base font-bold text-zinc-200 mt-0.5">BR SQUAD (4v4)</p>
+                    </div>
+                    <div class="bg-zinc-950/50 rounded-xl p-2.5 border border-zinc-800/60">
+                        <p class="text-[11px] sm:text-xs text-zinc-400">ম্যাপস</p>
+                        <p class="font-gaming text-sm sm:text-base font-bold text-zinc-200 mt-0.5">BERMUDA / PURGATORY</p>
+                    </div>
+                    <div class="bg-zinc-950/50 rounded-xl p-2.5 border border-zinc-800/60">
+                        <p class="text-[11px] sm:text-xs text-zinc-400">প্রাইজপুল</p>
+                        <p id="display-prize-pool" class="font-gaming text-sm sm:text-base font-bold text-emerald-400 mt-0.5">৳ ৫,০০০</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- bKash Payment Instructions Box -->
+            <div class="rounded-2xl bg-[#1a0b12] border border-[#e2136e]/40 p-5 shadow-lg relative overflow-hidden">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded bg-[#e2136e] text-white font-bold text-xs tracking-wide">bKash</span>
+                            <h3 class="font-bold text-base sm:text-lg text-white">বিকাশ পেমেন্ট নির্দেশনা</h3>
+                        </div>
+                        <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+                            নিচের বিকাশ পার্সোনাল নম্বরে <strong class="text-amber-400" id="instruction-fee">২০০ টাকা</strong> <span class="underline decoration-[#e2136e]">Send Money</span> করুন। পেমেন্ট শেষে ট্রানজেকশন আইডি (TrxID) নিচের ফর্মে বসান।
+                        </p>
+                    </div>
+
+                    <!-- Copyable bKash Number Pill -->
+                    <div class="flex items-center justify-between sm:justify-end gap-3 bg-zinc-950/90 border border-[#e2136e]/50 px-4 py-2.5 rounded-xl shrink-0">
+                        <div>
+                            <p class="text-[10px] uppercase tracking-wider text-zinc-400">bKash Personal</p>
+                            <p id="bkash-merchant-number" class="font-gaming text-xl font-bold text-white tracking-wider">01700000000</p>
+                        </div>
+                        <button type="button" onclick="copyBkashNumber()" class="px-3 py-2 rounded-lg bg-[#e2136e] hover:bg-[#c81060] active:scale-95 text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-md shadow-[#e2136e]/20">
+                            <i class="fa-regular fa-copy"></i>
+                            <span>কপি</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Registration Form -->
+            <form id="registration-form" onsubmit="handleFormSubmit(event)" class="space-y-6">
+
+                <!-- Step 1: Team & Leader Details -->
+                <div class="rounded-2xl bg-zinc-900/90 border border-zinc-800 p-5 sm:p-6 space-y-4">
+                    <div class="flex items-center gap-2.5 border-b border-zinc-800 pb-3">
+                        <span class="w-7 h-7 rounded-lg bg-rose-600/20 text-rose-500 border border-rose-500/30 flex items-center justify-center font-gaming font-bold">১</span>
+                        <h3 class="text-lg font-bold text-white">টিম ও লিডারের তথ্য</h3>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="teamName" class="block text-sm font-medium text-zinc-300 mb-1.5">
+                                টিমের নাম (Team Name) <span class="text-rose-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-zinc-500">
+                                    <i class="fa-solid fa-users-rays"></i>
+                                </span>
+                                <input type="text" id="teamName" required placeholder="যেমন: Team Tiger BD"
+                                    class="w-full pl-10 pr-4 py-2.5 bg-zinc-950 border border-zinc-700 focus:border-rose-500 focus:ring-1 focus:ring-rose-500 rounded-xl text-white placeholder-zinc-600 text-sm outline-none transition">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="whatsappNumber" class="block text-sm font-medium text-zinc-300 mb-1.5">
+                                লিডারের হোয়াটসঅ্যাপ নম্বর <span class="text-rose-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-emerald-500">
+                                    <i class="fa-brands fa-whatsapp text-base"></i>
+                                </span>
+                                <input type="tel" id="whatsappNumber" required pattern="01[3-9][0-9]{8}" maxlength="11" placeholder="01XXXXXXXXX"
+                                    oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                                    class="w-full pl-10 pr-4 py-2.5 bg-zinc-950 border border-zinc-700 focus:border-rose-500 focus:ring-1 focus:ring-rose-500 rounded-xl text-white placeholder-zinc-600 font-gaming tracking-wider text-base outline-none transition">
+                            </div>
+                            <p class="text-[11px] text-zinc-500 mt-1">এই নম্বরে কাস্টম রুম ID ও পাসওয়ার্ড পাঠানো হবে</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: 4 Players Squad Roster -->
+                <div class="rounded-2xl bg-zinc-900/90 border border-zinc-800 p-5 sm:p-6 space-y-4">
+                    <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center font-gaming font-bold">২</span>
+                            <h3 class="text-lg font-bold text-white">স্কোয়াড রোস্টার (৪ জন প্লেয়ারের UID)</h3>
+                        </div>
+                        <span class="text-xs text-zinc-400 hidden sm:inline">সঠিক UID দিন</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-4">
+                        <!-- Player 1 (IGL) -->
+                        <div class="p-3.5 rounded-xl bg-zinc-950/80 border border-zinc-800/90 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-crown"></i> Player 1 (Team Leader / IGL)
+                                </span>
+                                <span class="text-[11px] text-rose-400 font-medium">বাধ্যতামূলক</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <input type="text" id="p1_ign" required placeholder="In-Game Name (IGN)"
+                                    class="w-full px-3.5 py-2 bg-zinc-900 border border-zinc-700 focus:border-amber-500 rounded-lg text-white placeholder-zinc-500 text-sm outline-none transition">
+                                <input type="text" inputmode="numeric" id="p1_uid" required pattern="[0-9]{6,15}" placeholder="Free Fire UID (যেমন: 123456789)"
+                                    oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                                    class="w-full px-3.5 py-2 bg-zinc-900 border border-zinc-700 focus:border-amber-500 rounded-lg text-white placeholder-zinc-500 font-gaming tracking-wider text-base outline-none transition">
+                            </div>
+                        </div>
+
+                        <!-- Player 2 -->
+                        <div class="p-3.5 rounded-xl bg-zinc-950/80 border border-zinc-800/90 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold uppercase tracking-wider text-zinc-300 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-crosshairs text-rose-500"></i> Player 2
+                                </span>
+                                <span class="text-[11px] text-rose-400 font-medium">বাধ্যতামূলক</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <input type="text" id="p2_ign" required placeholder="In-Game Name (IGN)"
+                                    class="w-full px-3.5 py-2 bg-zinc-900 border border-zinc-700 focus:border-rose-500 rounded-lg text-white placeholder-zinc-500 text-sm outline-none transition">
+                                <input type="text" inputmode="numeric" id="p2_uid" required pattern="[0-9]{6,15}" placeholder="Free Fire UID (শুধুমাত্র সংখ্যা)"
+                                    oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                                    class="w-full px-3.5 py-2 bg-zinc-900 border border-zinc-700 focus:border-rose-500 rounded-lg text-white placeholder-zinc-500 font-gaming tracking-wider text-base outline-none transition">
+                            </div>
+                        </div>
+
+                        <!-- Player 3 -->
+                        <div class="p-3.5 rounded-xl bg-zinc-950/80 border border-zinc-800/90 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold uppercase tracking-wider text-zinc-300 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-crosshairs text-rose-500"></i> Player 3
+                                </span>
+                                <span class="text-[11px] text-rose-400 font-medium">বাধ্যতামূলক</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <input type="text" id="p3_ign" required placeholder="In-Game Name (IGN)"
+                                    class="w-full px-3.5 py-2 bg-zinc-900 border border-zinc-700 focus:border-rose-500 rounded-lg text-white placeholder-zinc-500 text-sm outline-none transition">
+                                <input type="text" inputmode="numeric" id="p3_uid" required pattern="[0-9]{6,15}" placeholder="Free Fire UID (শুধুমাত্র সংখ্যা)"
+                                    oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                                    class="w-full px-3.5 py-2 bg-zinc-900 border border-zinc-700 focus:border-rose-500 rounded-lg text-white placeholder-zinc-500 font-gaming tracking-wider text-base outline-none transition">
+                            </div>
+                        </div>
+
+                        <!-- Player 4 -->
+                        <div class="p-3.5 rounded-xl bg-zinc-950/80 border border-zinc-800/90 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold uppercase tracking-wider text-zinc-300 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-crosshairs text-rose-500"></i> Player 4
+                                </span>
+                                <span class="text-[11px] text-rose-400 font-medium">বাধ্যতামূলক</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <input type="text" id="p4_ign" required placeholder="In-Game Name (IGN)"
+                                    class="w-full px-3.5 py-2 bg-zinc-900 border border-zinc-700 focus:border-rose-500 rounded-lg text-white placeholder-zinc-500 text-sm outline-none transition">
+                                <input type="text" inputmode="numeric" id="p4_uid" required pattern="[0-9]{6,15}" placeholder="Free Fire UID (শুধুমাত্র সংখ্যা)"
+                                    oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                                    class="w-full px-3.5 py-2 bg-zinc-900 border border-zinc-700 focus:border-rose-500 rounded-lg text-white placeholder-zinc-500 font-gaming tracking-wider text-base outline-none transition">
+                            </div>
+                        </div>
+
+                        <!-- Optional Substitute Player -->
+                        <div class="p-3.5 rounded-xl bg-zinc-950/40 border border-dashed border-zinc-700 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-user-plus"></i> Substitute Player (অতিরিক্ত প্লেয়ার)
+                                </span>
+                                <span class="text-[11px] text-zinc-500">ঐচ্ছিক (Optional)</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <input type="text" id="p5_ign" placeholder="Substitute IGN (যদি থাকে)"
+                                    class="w-full px-3.5 py-2 bg-zinc-900 border border-zinc-800 focus:border-zinc-600 rounded-lg text-white placeholder-zinc-600 text-sm outline-none transition">
+                                <input type="text" inputmode="numeric" id="p5_uid" placeholder="Substitute UID (যদি থাকে)"
+                                    oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                                    class="w-full px-3.5 py-2 bg-zinc-900 border border-zinc-800 focus:border-zinc-600 rounded-lg text-white placeholder-zinc-600 font-gaming tracking-wider text-base outline-none transition">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3: bKash Payment Verification -->
+                <div class="rounded-2xl bg-zinc-900/90 border border-zinc-800 p-5 sm:p-6 space-y-4">
+                    <div class="flex items-center gap-2.5 border-b border-zinc-800 pb-3">
+                        <span class="w-7 h-7 rounded-lg bg-[#e2136e]/20 text-[#e2136e] border border-[#e2136e]/40 flex items-center justify-center font-gaming font-bold">৩</span>
+                        <h3 class="text-lg font-bold text-white">বিকাশ পেমেন্ট ভেরিফিকেশন</h3>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="senderBkash" class="block text-sm font-medium text-zinc-300 mb-1.5">
+                                যে নম্বর থেকে বিকাশ করেছেন <span class="text-rose-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-[#e2136e]">
+                                    <i class="fa-solid fa-mobile-screen-button"></i>
+                                </span>
+                                <input type="tel" id="senderBkash" required pattern="01[3-9][0-9]{8}" maxlength="11" placeholder="01XXXXXXXXX"
+                                    oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                                    class="w-full pl-10 pr-4 py-2.5 bg-zinc-950 border border-zinc-700 focus:border-[#e2136e] focus:ring-1 focus:ring-[#e2136e] rounded-xl text-white placeholder-zinc-600 font-gaming tracking-wider text-base outline-none transition">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="bkashTrxId" class="block text-sm font-medium text-zinc-300 mb-1.5">
+                                বিকাশ ট্রানজেকশন আইডি (TrxID) <span class="text-rose-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-amber-500">
+                                    <i class="fa-solid fa-receipt"></i>
+                                </span>
+                                <input type="text" id="bkashTrxId" required minlength="6" maxlength="15" placeholder="যেমন: 9H7G6F5D4E"
+                                    oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '')"
+                                    class="w-full pl-10 pr-4 py-2.5 bg-zinc-950 border border-zinc-700 focus:border-[#e2136e] focus:ring-1 focus:ring-[#e2136e] rounded-xl text-white placeholder-zinc-600 font-gaming tracking-widest uppercase text-base outline-none transition">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Terms Checkbox -->
+                    <label class="flex items-start gap-2.5 pt-2 cursor-pointer select-none">
+                        <input type="checkbox" required class="mt-1 w-4 h-4 rounded border-zinc-700 bg-zinc-950 text-rose-600 focus:ring-rose-500">
+                        <span class="text-xs sm:text-sm text-zinc-400">
+                            আমি নিশ্চিত করছি যে উপরের সকল প্লেয়ারের UID এবং বিকাশ TrxID সঠিক। ভুল তথ্য বা ভুয়া TrxID দিলে টিম ডিসকোয়ালিফাই হবে।
+                        </span>
+                    </label>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-rose-600 via-rose-500 to-amber-500 hover:from-rose-500 hover:to-amber-400 active:scale-[0.99] text-white font-bold text-lg shadow-xl shadow-rose-600/25 transition flex items-center justify-center gap-2.5">
+                    <i class="fa-solid fa-ticket"></i>
+                    <span>রেজিস্ট্রেশন সম্পন্ন করুন ও টিকেট নিন</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- ==========================================
+             VIEW 2: GENERATED DIGITAL E-SPORTS TICKET
+             ========================================== -->
+        <div id="view-ticket" class="hidden space-y-6">
+            
+            <!-- Success Header -->
+            <div class="text-center space-y-2">
+                <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-2xl mb-1">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-white">রেজিস্ট্রেশন সফল হয়েছে!</h2>
+                <p class="text-sm text-zinc-400 max-w-md mx-auto">
+                    আপনার ডিজিটাল টুর্নামেন্ট টিকেট তৈরি হয়েছে। নিচের টিকেটটি ডাউনলোড বা কপি করে হোয়াটসঅ্যাপে সংরক্ষণ করুন।
+                </p>
+            </div>
+
+            <!-- Printable / Capturable Ticket Card -->
+            <div id="esports-ticket-card" class="max-w-lg mx-auto rounded-3xl bg-zinc-900 border border-zinc-700/80 overflow-hidden shadow-2xl">
+                
+                <!-- Ticket Top Banner -->
+                <div class="bg-gradient-to-r from-rose-700 via-rose-600 to-amber-600 p-5 text-white relative">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-[11px] uppercase tracking-widest font-semibold text-rose-100">OFFICIAL ENTRY PASS</p>
+                            <h3 class="font-gaming text-2xl font-bold tracking-wide">FF BATTLE ARENA 2026</h3>
+                        </div>
+                        <div class="text-right">
+                            <span class="inline-block px-2.5 py-1 rounded-lg bg-black/30 backdrop-blur-sm font-gaming text-sm font-bold tracking-wider border border-white/20" id="tkt-reg-id">
+                                #FF-2026-0000
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Team Name & Status Strip -->
+                <div class="p-5 bg-zinc-950/60 border-b border-zinc-800 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <p class="text-xs text-zinc-400">স্কোয়াড / টিমের নাম</p>
+                        <h4 id="tkt-team-name" class="text-xl font-bold text-amber-400">TEAM NAME</h4>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xs text-zinc-400 mb-1">পেমেন্ট স্ট্যাটাস</p>
+                        <span id="tkt-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                            <i class="fa-solid fa-clock"></i> ভেরিফিকেশন পেন্ডিং
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Squad Roster Table inside Ticket -->
+                <div class="p-5 space-y-3">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-zinc-400 flex items-center justify-between">
+                        <span>স্কোয়াড প্লেয়ার লিস্ট</span>
+                        <span>FREE FIRE UID</span>
+                    </p>
+                    <div id="tkt-players-list" class="space-y-2">
+                        <!-- Dynamically Populated -->
+                    </div>
+                </div>
+
+                <!-- Dashed Cutout Divider -->
+                <div class="ticket-cutout border-t-2 border-dashed border-zinc-800 my-1"></div>
+
+                <!-- Payment & Leader Footer inside Ticket -->
+                <div class="p-5 bg-zinc-950/40 grid grid-cols-2 gap-4 text-xs">
+                    <div>
+                        <p class="text-zinc-500">বিকাশ TrxID</p>
+                        <p id="tkt-trx-id" class="font-gaming text-base font-bold text-white tracking-wider mt-0.5">XXXXXXXXXX</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-zinc-500">সেন্ডার বিকাশ নম্বর</p>
+                        <p id="tkt-sender-bkash" class="font-gaming text-base font-bold text-zinc-300 tracking-wider mt-0.5">017XXXXXXXX</p>
+                    </div>
+                    <div>
+                        <p class="text-zinc-500">লিডার হোয়াটসঅ্যাপ</p>
+                        <p id="tkt-whatsapp" class="font-gaming text-sm font-semibold text-emerald-400 mt-0.5">017XXXXXXXX</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-zinc-500">রেজিস্ট্রেশনের সময়</p>
+                        <p id="tkt-date" class="text-zinc-300 mt-0.5">09 Dec 2026</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ticket Action Buttons -->
+            <div class="max-w-lg mx-auto grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button onclick="downloadTicketImage()" id="btn-download-ticket" class="py-3.5 px-5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-download"></i>
+                    <span>টিকেট ছবি ডাউনলোড করুন</span>
+                </button>
+                <button onclick="copyTicketText()" class="py-3.5 px-5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-white font-bold text-sm transition flex items-center justify-center gap-2">
+                    <i class="fa-regular fa-copy"></i>
+                    <span>টিকেটের তথ্য কপি করুন</span>
+                </button>
+            </div>
+
+            <div class="text-center pt-2">
+                <button onclick="resetAndRegisterAnother()" class="text-sm text-zinc-400 hover:text-amber-400 underline underline-offset-4 transition">
+                    + নতুন আরেকটি টিম রেজিস্ট্রেশন করুন
+                </button>
+            </div>
+        </div>
+
+        <!-- ==========================================
+             VIEW 3: ORGANIZER DASHBOARD (PIN PROTECTED)
+             ========================================== -->
+        <div id="view-organizer" class="hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-zinc-900 border border-zinc-800 p-5 rounded-2xl">
+                <div>
+                    <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-shield-halved text-amber-500"></i> অর্গানাইজার ড্যাশবোর্ড
+                    </h2>
+                    <p class="text-xs text-zinc-400 mt-0.5">রেজিস্টার্ড টিম, বিকাশ TrxID যাচাই এবং সেটিংস পরিবর্তন করুন</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="exportToCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-600/30 text-xs font-semibold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-csv"></i> CSV ডাউনলোড
+                    </button>
+                    <button onclick="switchView('register')" class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold transition">
+                        ফর্মে ফিরে যান
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quick Organizer Settings (Update bKash Number & Fee) -->
+            <div class="bg-zinc-900/90 border border-zinc-800 p-5 rounded-2xl space-y-4">
+                <h3 class="text-sm font-bold uppercase tracking-wider text-amber-400">টুর্নামেন্ট ও বিকাশ সেটিংস</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs text-zinc-400 mb-1">বিকাশ নম্বর</label>
+                        <input type="text" id="set-bkash" class="w-full px-3 py-2 bg-zinc-950 border border-zinc-700 rounded-lg text-sm font-gaming text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-zinc-400 mb-1">এন্ট্রি ফি (টাকা)</label>
+                        <input type="text" id="set-fee" class="w-full px-3 py-2 bg-zinc-950 border border-zinc-700 rounded-lg text-sm font-gaming text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-zinc-400 mb-1">প্রাইজপুল (টাকা)</label>
+                        <input type="text" id="set-prize" class="w-full px-3 py-2 bg-zinc-950 border border-zinc-700 rounded-lg text-sm font-gaming text-white">
+                    </div>
+                </div>
+                <div class="flex justify-end">
+                    <button onclick="saveTournamentSettings()" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs transition">
+                        সেটিংস সেভ করুন
+                    </button>
+                </div>
+            </div>
+
+            <!-- Security: Change Admin PIN Section -->
+            <div class="bg-zinc-900/90 border border-rose-500/30 p-5 rounded-2xl space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-rose-400 flex items-center gap-2">
+                        <i class="fa-solid fa-key"></i> পিন পরিবর্তন করুন (Change Admin PIN)
+                    </h3>
+                    <span class="text-[11px] text-zinc-400">নিরাপত্তার জন্য ডিফল্ট পিন পরিবর্তন করুন</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs text-zinc-400 mb-1">বর্তমান পিন (Current PIN)</label>
+                        <input type="password" id="pin-current" maxlength="8" placeholder="বর্তমান পিন"
+                            class="w-full px-3 py-2 bg-zinc-950 border border-zinc-700 focus:border-rose-500 rounded-lg text-sm font-gaming tracking-widest text-white outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-zinc-400 mb-1">নতুন পিন (New PIN)</label>
+                        <input type="password" id="pin-new" maxlength="8" placeholder="কমপক্ষে ৪ সংখ্যা"
+                            class="w-full px-3 py-2 bg-zinc-950 border border-zinc-700 focus:border-rose-500 rounded-lg text-sm font-gaming tracking-widest text-white outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-zinc-400 mb-1">নতুন পিন নিশ্চিত করুন</label>
+                        <input type="password" id="pin-confirm" maxlength="8" placeholder="পুনরায় নতুন পিন"
+                            class="w-full px-3 py-2 bg-zinc-950 border border-zinc-700 focus:border-rose-500 rounded-lg text-sm font-gaming tracking-widest text-white outline-none">
+                    </div>
+                </div>
+                <div class="flex justify-end">
+                    <button onclick="changeAdminPin()" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-lock"></i> পিন আপডেট করুন
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats Summary -->
+            <div class="grid grid-cols-3 gap-3">
+                <div class="bg-zinc-900 border border-zinc-800 p-4 rounded-xl">
+                    <p class="text-xs text-zinc-400">মোট রেজিস্ট্রেশন</p>
+                    <p id="stat-total-teams" class="font-gaming text-2xl font-bold text-white mt-1">0</p>
+                </div>
+                <div class="bg-zinc-900 border border-zinc-800 p-4 rounded-xl">
+                    <p class="text-xs text-zinc-400">ভেরিফায়েড টিম</p>
+                    <p id="stat-verified-teams" class="font-gaming text-2xl font-bold text-emerald-400 mt-1">0</p>
+                </div>
+                <div class="bg-zinc-900 border border-zinc-800 p-4 rounded-xl">
+                    <p class="text-xs text-zinc-400">পেন্ডিং পেমেন্ট</p>
+                    <p id="stat-pending-teams" class="font-gaming text-2xl font-bold text-amber-400 mt-1">0</p>
+                </div>
+            </div>
+
+            <!-- Registered Teams List -->
+            <div id="organizer-teams-list" class="space-y-3">
+                <!-- Dynamically Populated -->
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Organizer PIN Modal -->
+    <div id="pin-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-zinc-900 border border-zinc-700 rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold text-white">অর্গানাইজার লগইন</h3>
+                <button onclick="closeOrganizerModal()" class="text-zinc-400 hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <p class="text-xs text-zinc-400">ড্যাশবোর্ডে প্রবেশ করতে আপনার গোপন অ্যাডমিন পিন দিন।</p>
+            <input type="password" id="admin-pin-input" maxlength="8" placeholder="পিন লিখুন"
+                onkeydown="if(event.key==='Enter') verifyAdminPin()"
+                class="w-full px-4 py-2.5 bg-zinc-950 border border-zinc-700 focus:border-amber-500 rounded-xl text-center font-gaming text-xl tracking-widest text-white outline-none">
+            <div class="flex gap-2">
+                <button onclick="closeOrganizerModal()" class="flex-1 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-sm font-medium transition">বাতিল</button>
+                <button onclick="verifyAdminPin()" class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-sm font-bold transition">প্রবেশ করুন</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-t border-zinc-800/80 py-5 text-center text-xs text-zinc-500">
+        <p>© ২০২৬ FF Battle Arena Bangladesh. সর্বস্বত্ব সংরক্ষিত।</p>
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        // Default Settings & State
+        const DEFAULT_SETTINGS = {
+            bkashNumber: '01712345678',
+            entryFee: '২০০',
+            prizePool: '৫,০০০',
+            adminPin: '1234'
+        };
+
+        let currentTicketData = null;
+
+        // Initialize App on Load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadSettings();
+        });
+
+        // Toast Notification System (Replaces alert)
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+                error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
+                info: 'bg-zinc-900/95 border-amber-500/50 text-amber-200'
+            };
+
+            const icons = {
+                success: 'fa-circle-check text-emerald-400',
+                error: 'fa-circle-exclamation text-rose-400',
+                info: 'fa-circle-info text-amber-400'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-xl backdrop-blur-md text-xs sm:text-sm font-medium transition-all duration-300 transform translate-y-0 opacity-100 ${colors[type]}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type]} text-base shrink-0"></i><span>${message}</span>`;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // Load & Apply Tournament Settings
+        function getSettings() {
+            const saved = localStorage.getItem('ff_tournament_settings');
+            return saved ? JSON.parse(saved) : DEFAULT_SETTINGS;
+        }
+
+        function loadSettings() {
+            const settings = getSettings();
+            document.getElementById('bkash-merchant-number').textContent = settings.bkashNumber;
+            document.getElementById('display-entry-fee').textContent = `৳ ${settings.entryFee}`;
+            document.getElementById('instruction-fee').textContent = `${settings.entryFee} টাকা`;
+            document.getElementById('display-prize-pool').textContent = `৳ ${settings.prizePool}`;
+
+            // Populate organizer settings inputs
+            document.getElementById('set-bkash').value = settings.bkashNumber;
+            document.getElementById('set-fee').value = settings.entryFee;
+            document.getElementById('set-prize').value = settings.prizePool;
+        }
+
+        function saveTournamentSettings() {
+            const bkashNumber = document.getElementById('set-bkash').value.trim();
+            const entryFee = document.getElementById('set-fee').value.trim();
+            const prizePool = document.getElementById('set-prize').value.trim();
+
+            if (!bkashNumber || !entryFee) {
+                showToast('বিকাশ নম্বর এবং এন্ট্রি ফি খালি রাখা যাবে না!', 'error');
+                return;
+            }
+
+            const settings = {
+                ...getSettings(),
+                bkashNumber,
+                entryFee,
+                prizePool: prizePool || '৫,০০০'
+            };
+
+            localStorage.setItem('ff_tournament_settings', JSON.stringify(settings));
+            loadSettings();
+            showToast('টুর্নামেন্ট সেটিংস সফলভাবে আপডেট হয়েছে!', 'success');
+        }
+
+        // Copy bKash Number using document.execCommand('copy') fallback-safe method
+        function copyBkashNumber() {
+            const numberText = document.getElementById('bkash-merchant-number').textContent.trim();
+            copyToClipboard(numberText, 'বিকাশ নম্বর কপি করা হয়েছে: ' + numberText);
+        }
+
+        function copyToClipboard(text, successMsg) {
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-9999px';
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg, 'success');
+            } catch (err) {
+                showToast('কপি করতে সমস্যা হয়েছে, অনুগ্রহ করে ম্যানুয়ালি কপি করুন।', 'error');
+            }
+            document.body.removeChild(textArea);
+        }
+
+        // View Navigation
+        function switchView(viewName) {
+            document.getElementById('view-register').classList.add('hidden');
+            document.getElementById('view-ticket').classList.add('hidden');
+            document.getElementById('view-organizer').classList.add('hidden');
+
+            document.getElementById(`view-${viewName}`).classList.remove('hidden');
+
+            const btnShowReg = document.getElementById('btn-show-reg');
+            if (viewName === 'organizer') {
+                btnShowReg.classList.remove('hidden');
+                renderOrganizerDashboard();
+            } else {
+                btnShowReg.classList.add('hidden');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Handle Form Submission & Generate Ticket
+        function handleFormSubmit(e) {
+            e.preventDefault();
+
+            // Gather values
+            const teamName = document.getElementById('teamName').value.trim();
+            const whatsapp = document.getElementById('whatsappNumber').value.trim();
+            const senderBkash = document.getElementById('senderBkash').value.trim();
+            const trxId = document.getElementById('bkashTrxId').value.trim();
+
+            const players = [
+                { role: 'Player 1 (IGL)', ign: document.getElementById('p1_ign').value.trim(), uid: document.getElementById('p1_uid').value.trim() },
+                { role: 'Player 2', ign: document.getElementById('p2_ign').value.trim(), uid: document.getElementById('p2_uid').value.trim() },
+                { role: 'Player 3', ign: document.getElementById('p3_ign').value.trim(), uid: document.getElementById('p3_uid').value.trim() },
+                { role: 'Player 4', ign: document.getElementById('p4_ign').value.trim(), uid: document.getElementById('p4_uid').value.trim() }
+            ];
+
+            const p5_ign = document.getElementById('p5_ign').value.trim();
+            const p5_uid = document.getElementById('p5_uid').value.trim();
+            if (p5_ign || p5_uid) {
+                players.push({ role: 'Substitute', ign: p5_ign || 'N/A', uid: p5_uid || 'N/A' });
+            }
+
+            // Check duplicate UIDs inside the same squad
+            const mainUids = players.slice(0, 4).map(p => p.uid);
+            const uniqueUids = new Set(mainUids);
+            if (uniqueUids.size !== mainUids.length) {
+                showToast('একই স্কোয়াডে দুইজন প্লেয়ারের UID এক হতে পারবে না!', 'error');
+                return;
+            }
+
+            // Check duplicate TrxID in existing registrations
+            const registrations = getRegistrations();
+            if (registrations.some(r => r.trxId === trxId)) {
+                showToast('এই বিকাশ TrxID ইতিমধ্যে ব্যবহৃত হয়েছে!', 'error');
+                return;
+            }
+
+            // Generate Unique Ticket ID
+            const randomNum = Math.floor(1000 + Math.random() * 9000);
+            const regId = `#FF-2026-${randomNum}`;
+            const now = new Date();
+            const formattedDate = now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) + 
+                                  ' ' + now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+
+            const newRegistration = {
+                regId,
+                teamName,
+                whatsapp,
+                players,
+                senderBkash,
+                trxId,
+                status: 'Pending', // Pending | Verified
+                createdAt: formattedDate
+            };
+
+            // Save to LocalStorage
+            registrations.unshift(newRegistration);
+            localStorage.setItem('ff_tournament_registrations', JSON.stringify(registrations));
+
+            // Render & Show Ticket
+            currentTicketData = newRegistration;
+            populateTicketUI(newRegistration);
+            switchView('ticket');
+            showToast('অভিনন্দন! আপনার টুর্নামেন্ট টিকেট তৈরি হয়েছে।', 'success');
+        }
+
+        // Populate Digital Ticket UI
+        function populateTicketUI(data) {
+            document.getElementById('tkt-reg-id').textContent = data.regId;
+            document.getElementById('tkt-team-name').textContent = data.teamName;
+            document.getElementById('tkt-trx-id').textContent = data.trxId;
+            document.getElementById('tkt-sender-bkash').textContent = data.senderBkash;
+            document.getElementById('tkt-whatsapp').textContent = data.whatsapp;
+            document.getElementById('tkt-date').textContent = data.createdAt;
+
+            const statusBadge = document.getElementById('tkt-status-badge');
+            if (data.status === 'Verified') {
+                statusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+                statusBadge.innerHTML = '<i class="fa-solid fa-circle-check"></i> পেমেন্ট ভেরিফায়েড';
+            } else {
+                statusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30';
+                statusBadge.innerHTML = '<i class="fa-solid fa-clock"></i> ভেরিফিকেশন পেন্ডিং';
+            }
+
+            const playersContainer = document.getElementById('tkt-players-list');
+            playersContainer.innerHTML = data.players.map((p, idx) => `
+                <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-zinc-950/90 border border-zinc-800/80">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-5 h-5 rounded bg-zinc-800 text-zinc-300 font-gaming text-xs font-bold flex items-center justify-center">${idx + 1}</span>
+                        <div>
+                            <p class="text-sm font-semibold text-white leading-tight">${escapeHtml(p.ign)}</p>
+                            <p class="text-[10px] text-zinc-500">${p.role}</p>
+                        </div>
+                    </div>
+                    <span class="font-gaming text-sm sm:text-base font-bold text-amber-400 tracking-wider">${escapeHtml(p.uid)}</span>
+                </div>
+            `).join('');
+        }
+
+        // Download Ticket as PNG Image using html2canvas
+        function downloadTicketImage() {
+            const ticketElement = document.getElementById('esports-ticket-card');
+            const btn = document.getElementById('btn-download-ticket');
+            const originalHTML = btn.innerHTML;
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>ছবি তৈরি হচ্ছে...</span>';
+
+            html2canvas(ticketElement, {
+                backgroundColor: '#121216',
+                scale: 2,
+                useCORS: true
+            }).then(canvas => {
+                const link = document.createElement('a');
+                const safeTeamName = (currentTicketData?.teamName || 'Squad').replace(/[^a-zA-Z0-9]/g, '_');
+                link.download = `FF_Ticket_${safeTeamName}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                showToast('টিকেট ছবি ডাউনলোড হয়েছে!', 'success');
+            }).catch(() => {
+                showToast('ছবি ডাউনলোড করতে সমস্যা হয়েছে। অনুগ্রহ করে স্ক্রিনশট নিন।', 'error');
+            }).finally(() => {
+                btn.disabled = false;
+                btn.innerHTML = originalHTML;
+            });
+        }
+
+        // Copy Ticket Summary as Formatted Text
+        function copyTicketText() {
+            if (!currentTicketData) return;
+            const d = currentTicketData;
+            const playersText = d.players.map((p, i) => `${i + 1}. ${p.ign} (UID: ${p.uid})`).join('\n');
+            
+            const summary = `🔥 *FF BATTLE ARENA 2026 - ENTRY TICKET* 🔥\n` +
+                            `🎫 Ticket ID: ${d.regId}\n` +
+                            `🛡️ Team Name: ${d.teamName}\n` +
+                            `📱 WhatsApp: ${d.whatsapp}\n\n` +
+                            `👥 *Squad Roster:*\n${playersText}\n\n` +
+                            `💳 *bKash Payment:*\n` +
+                            `Sender: ${d.senderBkash}\n` +
+                            `TrxID: ${d.trxId}\n` +
+                            `Status: ${d.status}`;
+
+            copyToClipboard(summary, 'টিকেটের সম্পূর্ণ তথ্য কপি করা হয়েছে!');
+        }
+
+        function resetAndRegisterAnother() {
+            document.getElementById('registration-form').reset();
+            switchView('register');
+        }
+
+        // ==========================================
+        // ORGANIZER PANEL LOGIC
+        // ==========================================
+        function getRegistrations() {
+            const data = localStorage.getItem('ff_tournament_registrations');
+            return data ? JSON.parse(data) : [];
+        }
+
+        function openOrganizerModal() {
+            document.getElementById('admin-pin-input').value = '';
+            document.getElementById('pin-modal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('admin-pin-input').focus(), 100);
+        }
+
+        function closeOrganizerModal() {
+            document.getElementById('pin-modal').classList.add('hidden');
+        }
+
+        function verifyAdminPin() {
+            const inputPin = document.getElementById('admin-pin-input').value.trim();
+            const settings = getSettings();
+            if (inputPin === settings.adminPin) {
+                closeOrganizerModal();
+                switchView('organizer');
+                showToast('অর্গানাইজার প্যানেলে স্বাগতম!', 'info');
+            } else {
+                showToast('ভুল পিন! সঠিক অ্যাডমিন পিন দিয়ে চেষ্টা করুন।', 'error');
+            }
+        }
+
+        function changeAdminPin() {
+            const currentPin = document.getElementById('pin-current').value.trim();
+            const newPin = document.getElementById('pin-new').value.trim();
+            const confirmPin = document.getElementById('pin-confirm').value.trim();
+            const settings = getSettings();
+
+            if (!currentPin || !newPin || !confirmPin) {
+                showToast('সবগুলো পিন ফিল্ড পূরণ করুন!', 'error');
+                return;
+            }
+
+            if (currentPin !== settings.adminPin) {
+                showToast('বর্তমান পিনটি সঠিক নয়!', 'error');
+                return;
+            }
+
+            if (newPin.length < 4) {
+                showToast('নতুন পিন কমপক্ষে ৪ অক্ষর বা সংখ্যার হতে হবে!', 'error');
+                return;
+            }
+
+            if (newPin !== confirmPin) {
+                showToast('নতুন পিন এবং কনফার্ম পিন মেলেনি!', 'error');
+                return;
+            }
+
+            settings.adminPin = newPin;
+            localStorage.setItem('ff_tournament_settings', JSON.stringify(settings));
+
+            // Clear PIN input fields
+            document.getElementById('pin-current').value = '';
+            document.getElementById('pin-new').value = '';
+            document.getElementById('pin-confirm').value = '';
+
+            showToast('অ্যাডমিন পিন সফলভাবে পরিবর্তন করা হয়েছে!', 'success');
+        }
+
+        function renderOrganizerDashboard() {
+            const list = getRegistrations();
+            const container = document.getElementById('organizer-teams-list');
+
+            // Update stats
+            document.getElementById('stat-total-teams').textContent = list.length;
+            document.getElementById('stat-verified-teams').textContent = list.filter(t => t.status === 'Verified').length;
+            document.getElementById('stat-pending-teams').textContent = list.filter(t => t.status !== 'Verified').length;
+
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 bg-zinc-900/50 border border-dashed border-zinc-800 rounded-2xl">
+                        <i class="fa-solid fa-folder-open text-3xl text-zinc-600 mb-2"></i>
+                        <p class="text-sm text-zinc-400">এখনো কোনো টিম রেজিস্ট্রেশন করেনি।</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = list.map((team, index) => `
+                <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-5 space-y-3">
+                    <div class="flex flex-wrap items-start justify-between gap-2 border-b border-zinc-800 pb-3">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-gaming text-xs px-2 py-0.5 rounded bg-zinc-800 text-zinc-300">${team.regId}</span>
+                                <h4 class="font-bold text-lg text-white">${escapeHtml(team.teamName)}</h4>
+                            </div>
+                            <p class="text-xs text-zinc-400 mt-1">
+                                <i class="fa-brands fa-whatsapp text-emerald-500"></i> ${team.whatsapp} • 
+                                <span class="text-[#e2136e] font-semibold">bKash:</span> ${team.senderBkash} • 
+                                <span class="text-amber-400 font-gaming font-bold">TrxID: ${team.trxId}</span>
+                            </p>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <button onclick="toggleVerifyStatus(${index})" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                                team.status === 'Verified' 
+                                ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40' 
+                                : 'bg-amber-500/20 text-amber-400 border border-amber-500/40 hover:bg-emerald-500/20 hover:text-emerald-400'
+                            }">
+                                ${team.status === 'Verified' ? '<i class="fa-solid fa-check mr-1"></i> ভেরিফায়েড' : '<i class="fa-solid fa-clock mr-1"></i> ভেরিফাই করুন'}
+                            </button>
+                            <button onclick="viewSavedTicket(${index})" title="টিকেট দেখুন" class="p-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs">
+                                <i class="fa-solid fa-ticket"></i>
+                            </button>
+                            <button onclick="deleteRegistration(${index})" title="মুছে ফেলুন" class="p-2 rounded-lg bg-rose-950/60 hover:bg-rose-600 text-rose-400 hover:text-white text-xs transition">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                        ${team.players.map(p => `
+                            <div class="bg-zinc-950 px-2.5 py-2 rounded-lg border border-zinc-800/80">
+                                <p class="text-zinc-300 font-semibold truncate">${escapeHtml(p.ign)}</p>
+                                <p class="font-gaming text-amber-400 tracking-wider">${escapeHtml(p.uid)}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleVerifyStatus(index) {
+            const list = getRegistrations();
+            if (!list[index]) return;
+            list[index].status = list[index].status === 'Verified' ? 'Pending' : 'Verified';
+            localStorage.setItem('ff_tournament_registrations', JSON.stringify(list));
+            renderOrganizerDashboard();
+            showToast(`টিমের স্ট্যাটাস "${list[index].status}" করা হয়েছে।`, 'success');
+        }
+
+        function viewSavedTicket(index) {
+            const list = getRegistrations();
+            if (!list[index]) return;
+            currentTicketData = list[index];
+            populateTicketUI(list[index]);
+            switchView('ticket');
+        }
+
+        function deleteRegistration(index) {
+            const list = getRegistrations();
+            const removed = list.splice(index, 1);
+            localStorage.setItem('ff_tournament_registrations', JSON.stringify(list));
+            renderOrganizerDashboard();
+            showToast(`"${removed[0]?.teamName}" ডিলিট করা হয়েছে।`, 'info');
+        }
+
+        function exportToCSV() {
+            const list = getRegistrations();
+            if (list.length === 0) {
+                showToast('এক্সপোর্ট করার মতো কোনো ডাটা নেই!', 'error');
+                return;
+            }
+
+            const headers = ['Reg ID', 'Team Name', 'WhatsApp', 'Player 1 IGN', 'Player 1 UID', 'Player 2 IGN', 'Player 2 UID', 'Player 3 IGN', 'Player 3 UID', 'Player 4 IGN', 'Player 4 UID', 'Sub IGN', 'Sub UID', 'Sender bKash', 'TrxID', 'Status', 'Date'];
+            const rows = list.map(t => {
+                const p = t.players;
+                return [
+                    t.regId,
+                    `"${t.teamName.replace(/"/g, '""')}"`,
+                    t.whatsapp,
+                    `"${p[0]?.ign || ''}"`, p[0]?.uid || '',
+                    `"${p[1]?.ign || ''}"`, p[1]?.uid || '',
+                    `"${p[2]?.ign || ''}"`, p[2]?.uid || '',
+                    `"${p[3]?.ign || ''}"`, p[3]?.uid || '',
+                    `"${p[4]?.ign || ''}"`, p[4]?.uid || '',
+                    t.senderBkash,
+                    t.trxId,
+                    t.status,
+                    `"${t.createdAt}"`
+                ].join(',');
+            });
+
+            const csvContent = "data:text/csv;charset=utf-8,\uFEFF" + [headers.join(','), ...rows].join('\n');
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement('a');
+            link.setAttribute('href', encodedUri);
+            link.setAttribute('download', 'FF_Tournament_Teams.csv');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('CSV ফাইল ডাউনলোড হয়েছে!', 'success');
+        }
+
+        // Security helper against XSS
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>
